@@ -1,0 +1,13 @@
+<resources>
+    <color name="editor_background">#11151D</color>
+    <color name="surface">#1B2230</color>
+    <color name="toolbar">#171E2A</color>
+    <color name="divider">#30394A</color>
+    <color name="status_background">#202A39</color>
+    <color name="status_text">#AAB7C9</color>
+    <color name="line_number">#65748A</color>
+    <color name="code_text">#DCE5F2</color>
+    <color name="accent">#63A8FF</color>
+    <color name="tab_active">#293B55</color>
+    <color name="tab_inactive">#202A39</color>
+</resources>
