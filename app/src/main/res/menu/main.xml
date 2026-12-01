@@ -1,0 +1,22 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/m_open" android:title="Open file" />
+    <item android:id="@+id/m_folder" android:title="Project folder" />
+    <item android:id="@+id/m_newfolder" android:title="Open folder…" />
+    <item android:id="@+id/m_zip" android:title="Open ZIP" />
+    <item android:id="@+id/m_save" android:title="Save" />
+    <item android:id="@+id/m_undo" android:title="Undo" />
+    <item android:id="@+id/m_redo" android:title="Redo" />
+    <item android:id="@+id/m_find" android:title="Find / Replace (regex)" />
+    <item android:id="@+id/m_next" android:title="Find next" />
+    <item android:id="@+id/m_goto" android:title="Go to line" />
+    <item android:id="@+id/m_close" android:title="Close tab" />
+    <item android:id="@+id/m_hex" android:title="Hex viewer" />
+    <item android:id="@+id/m_preview" android:title="HTML live preview" />
+    <item android:id="@+id/m_json" android:title="Format JSON" />
+    <item android:id="@+id/m_xml" android:title="Format XML" />
+    <item android:id="@+id/m_validate" android:title="Check syntax (JSON/XML)" />
+    <item android:id="@+id/m_export" android:title="Export folder as ZIP" />
+    <item android:id="@+id/m_savefile" android:title="Save-file editor (Ren'Py / pickle)" />
+    <item android:id="@+id/m_console" android:title="Developer console" />
+    <item android:id="@+id/m_github" android:title="GitHub / Git" />
+</menu>
