@@ -4,6 +4,7 @@
     <item android:id="@+id/m_newfolder" android:title="Open folder…" />
     <item android:id="@+id/m_zip" android:title="Open ZIP" />
     <item android:id="@+id/m_save" android:title="Save" />
+    <item android:id="@+id/m_textedit" android:title="Full-screen text editor" />
     <item android:id="@+id/m_undo" android:title="Undo" />
     <item android:id="@+id/m_redo" android:title="Redo" />
     <item android:id="@+id/m_find" android:title="Find / Replace (regex)" />
