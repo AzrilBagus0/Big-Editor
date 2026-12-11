@@ -17,6 +17,9 @@ import android.text.TextWatcher
 import android.view.Menu
 import android.view.MenuItem
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
+import android.content.Context.INPUT_METHOD_SERVICE
 import android.webkit.WebView
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
@@ -72,6 +75,7 @@ class MainActivity : AppCompatActivity() {
         rv = findViewById(R.id.rv); status = findViewById(R.id.status); tabBar = findViewById(R.id.tabs)
         findViewById<TextView>(R.id.action_open).setOnClickListener { openDoc.launch(arrayOf("*/*")) }
         findViewById<TextView>(R.id.action_save).setOnClickListener { save() }
+        findViewById<TextView>(R.id.action_text).setOnClickListener { openFullTextEditor() }
         findViewById<TextView>(R.id.action_find).setOnClickListener { findDialog() }
         findViewById<TextView>(R.id.action_preview).setOnClickListener { preview() }
         findViewById<TextView>(R.id.action_folder).setOnClickListener {
@@ -93,6 +97,7 @@ class MainActivity : AppCompatActivity() {
             R.id.m_newfolder -> pickFolder()
             R.id.m_zip -> openZip.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
             R.id.m_save -> save()
+            R.id.m_textedit -> openFullTextEditor()
             R.id.m_undo -> session?.let { s -> val p = s.undo(); if (p >= 0) afterEdit(p) }
             R.id.m_redo -> session?.let { s -> val p = s.redo(); if (p >= 0) afterEdit(p) }
             R.id.m_find -> findDialog()
@@ -228,6 +233,88 @@ class MainActivity : AppCompatActivity() {
         if (s.edits.containsKey(pos)) d.setNegativeButton("Revert") { _, _ -> s.setEdit(pos, false, null); afterEdit(pos) }
         else d.setNegativeButton("Cancel", null)
         d.show()
+    }
+
+    /** Full-document text editing for normal-sized files; the virtual line editor remains available for huge files. */
+    private fun openFullTextEditor() {
+        val tab = cur ?: return toast("Open a text file first")
+        val s = tab.session
+        if (s.edits.isNotEmpty()) return toast("Save or discard line edits before opening full-text mode")
+        val max = 32L shl 20
+        if (s.size > max) return toast("Full-text mode is limited to 32 MB to protect memory. Use line mode for this large file.")
+        status.text = "Loading full text…"
+        Thread {
+            try {
+                val text = contentResolver.openInputStream(s.uri)!!.use { String(it.readBytes(), Charsets.UTF_8) }
+                ui.post {
+                    if (cur !== tab) return@post
+                    val dialog = Dialog(this, android.R.style.Theme_Material_NoActionBar)
+                    val root = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setBackgroundColor(0xFF10151E.toInt())
+                    }
+                    val bar = LinearLayout(this).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = android.view.Gravity.CENTER_VERTICAL
+                        setPadding(8, 6, 8, 6)
+                        setBackgroundColor(0xFF202A39.toInt())
+                    }
+                    val editor = EditText(this).apply {
+                        setText(text)
+                        setTextColor(0xFFD6E2F5.toInt())
+                        setHintTextColor(0xFF718096.toInt())
+                        setBackgroundColor(0xFF10151E.toInt())
+                        typeface = Typeface.MONOSPACE
+                        textSize = 13f
+                        gravity = android.view.Gravity.TOP or android.view.Gravity.START
+                        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                            InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+                        isSingleLine = false
+                        setPadding(12, 12, 12, 24)
+                        setHorizontallyScrolling(true)
+                        setSelection(0)
+                    }
+                    fun action(label: String, onClick: () -> Unit) {
+                        bar.addView(TextView(this).apply {
+                            text = label; textSize = 12f; gravity = android.view.Gravity.CENTER
+                            setTextColor(Color.WHITE); setPadding(10, 10, 10, 10)
+                            background = GradientDrawable().apply { cornerRadius = 10f; setColor(0xFF34445B.toInt()) }
+                            setOnClickListener { onClick() }
+                        }, LinearLayout.LayoutParams(0, 42, 1f))
+                    }
+                    action("Expand") {
+                        val decor = dialog.window?.decorView
+                        val hidden = (decor?.systemUiVisibility ?: 0) and ViewGroup.SYSTEM_UI_FLAG_FULLSCREEN != 0
+                        decor?.systemUiVisibility = if (hidden) 0 else
+                            (ViewGroup.SYSTEM_UI_FLAG_FULLSCREEN or ViewGroup.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                             ViewGroup.SYSTEM_UI_FLAG_HIDE_NAVIGATION or ViewGroup.SYSTEM_UI_FLAG_LAYOUT_STABLE)
+                    }
+                    action("Save") {
+                        val updated = editor.text.toString()
+                        try {
+                            contentResolver.openOutputStream(s.uri, "wt")!!.use { it.write(updated.toByteArray(Charsets.UTF_8)) }
+                            dialog.dismiss(); toast("Saved"); reload(tab)
+                        } catch (e: Throwable) { toast("Save failed: ${e.message}") }
+                    }
+                    action("Close") { dialog.dismiss() }
+                    root.addView(bar, LinearLayout.LayoutParams(-1, 54))
+                    root.addView(editor, LinearLayout.LayoutParams(-1, 0, 1f))
+                    dialog.setContentView(root)
+                    dialog.setOnShowListener {
+                        dialog.window?.setLayout(-1, -1)
+                        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                        editor.requestFocus()
+                        editor.post {
+                            val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+                            imm.showSoftInput(editor, InputMethodManager.SHOW_IMPLICIT)
+                        }
+                    }
+                    dialog.show()
+                    dialog.window?.setLayout(-1, -1)
+                    dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+                }
+            } catch (e: Throwable) { ui.post { toast("Could not load text: ${e.message}"); updateStatus() } }
+        }.start()
     }
 
     private fun save() {
