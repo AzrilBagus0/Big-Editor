@@ -46,6 +46,10 @@
                 style="@style/EditorAction"
                 android:text="↓  Save" />
             <TextView
+                android:id="@+id/action_text"
+                style="@style/EditorAction"
+                android:text="▤  Text Edit" />
+            <TextView
                 android:id="@+id/action_find"
                 style="@style/EditorAction"
                 android:text="⌕  Find" />
