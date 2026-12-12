@@ -275,12 +275,18 @@ class MainActivity : AppCompatActivity() {
                         setSelection(0)
                     }
                     fun action(label: String, onClick: () -> Unit) {
-                        bar.addView(TextView(this).apply {
-                            text = label; textSize = 12f; gravity = android.view.Gravity.CENTER
-                            setTextColor(Color.WHITE); setPadding(10, 10, 10, 10)
-                            background = GradientDrawable().apply { cornerRadius = 10f; setColor(0xFF34445B.toInt()) }
-                            setOnClickListener { onClick() }
-                        }, LinearLayout.LayoutParams(0, 42, 1f))
+                        val button = TextView(this)
+                        button.setText(label)
+                        button.textSize = 12f
+                        button.gravity = android.view.Gravity.CENTER
+                        button.setTextColor(Color.WHITE)
+                        button.setPadding(10, 10, 10, 10)
+                        button.background = GradientDrawable().apply {
+                            cornerRadius = 10f
+                            setColor(0xFF34445B.toInt())
+                        }
+                        button.setOnClickListener { onClick() }
+                        bar.addView(button, LinearLayout.LayoutParams(0, 42, 1f))
                     }
                     action("Expand") {
                         val decor = dialog.window?.decorView
